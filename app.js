@@ -40,11 +40,11 @@ async function ensureV86() {
   paths = local ? {
     lib: LOCAL + "libv86.js", wasm: LOCAL + "v86.wasm",
     bios: LOCAL + "seabios.bin", vga: LOCAL + "vgabios.bin",
-    freedos: LOCAL + "freedos722.img", kolibri: LOCAL + "kolibri.img", tinycore: LOCAL + "tinycore.iso",
+    freedos: LOCAL + "freedos722.img", kolibri: LOCAL + "kolibri.img", tinycore: LOCAL + "tinycore.iso", reactos: LOCAL + "reactos.iso",
   } : {
     lib: CDN + "libv86.js", wasm: CDN + "v86.wasm",
     bios: BIOS_CDN + "seabios.bin", vga: BIOS_CDN + "vgabios.bin",
-    freedos: LOCAL + "freedos722.img", kolibri: LOCAL + "kolibri.img", tinycore: LOCAL + "tinycore.iso",
+    freedos: LOCAL + "freedos722.img", kolibri: LOCAL + "kolibri.img", tinycore: LOCAL + "tinycore.iso", reactos: LOCAL + "reactos.iso",
   };
   log(local ? "Dùng thư viện v86 có sẵn trên trang." : "Dùng thư viện v86 từ CDN jsDelivr.");
   if (typeof V86 === "undefined" && typeof V86Starter === "undefined") {
@@ -75,7 +75,7 @@ async function boot(kind, initialState) {
   };
   const meta = { kind, ram, files: {} };
 
-  const BUILTIN = { freedos: ["FreeDOS", p.freedos, "fda"], kolibri: ["KolibriOS", p.kolibri, "fda"], tinycore: ["Tiny Core Linux", p.tinycore, "cdrom"] };
+  const BUILTIN = { freedos: ["FreeDOS", p.freedos, "fda"], kolibri: ["KolibriOS", p.kolibri, "fda"], tinycore: ["Tiny Core Linux", p.tinycore, "cdrom"], reactos: ["ReactOS", p.reactos, "cdrom"] };
   if (BUILTIN[kind]) {
     const [name, url, dev] = BUILTIN[kind];
     if (!(await exists(url))) {
@@ -84,6 +84,11 @@ async function boot(kind, initialState) {
       return;
     }
     cfg[dev] = { url };
+    if (kind === "reactos") {
+      cfg.cdrom = { url, async: true }; // ISO lớn: chỉ tải phần cần đọc
+      if (ram < 256) { cfg.memory_size = 256 * 1048576; meta.ram = 256; $("ram").value = "256"; log("ReactOS cần 256 MB RAM, đã tự chỉnh."); }
+      log("ReactOS: ở menu khởi động, chọn \"LiveCD\" (dùng ngay, không cần cài) bằng phím ↑ ↓ rồi Enter.");
+    }
     if (kind === "tinycore" && ram < 128) { cfg.memory_size = 128 * 1048576; meta.ram = 128; $("ram").value = "128"; log("Tiny Core Linux cần 128 MB RAM, đã tự chỉnh."); }
   } else {
     const cd = $("cdFile").files[0], hd = $("hdFile").files[0], fd = $("fdFile").files[0];
@@ -254,6 +259,7 @@ window.addEventListener("resize", fit);
 /* ---------- Nút ---------- */
 $("btnKolibri").addEventListener("click", () => boot("kolibri").catch((e) => log("Lỗi: " + e.message)));
 $("btnTinycore").addEventListener("click", () => boot("tinycore").catch((e) => log("Lỗi: " + e.message)));
+$("btnReactos").addEventListener("click", () => boot("reactos").catch((e) => log("Lỗi: " + e.message)));
 $("btnFreedos").addEventListener("click", () => boot("freedos").catch((e) => log("Lỗi: " + e.message)));
 $("btnBoot").addEventListener("click", () => boot("files").catch((e) => log("Lỗi: " + e.message)));
 $("btnRestore").addEventListener("click", () => restoreState().catch((e) => log("Lỗi: " + e.message)));
@@ -266,7 +272,7 @@ if ("serviceWorker" in navigator) {
 }
 if (window.self !== window.top) document.body.classList.add("embed");
 const autoBoot = new URLSearchParams(location.search).get("boot");
-if (["kolibri", "freedos", "tinycore"].includes(autoBoot)) {
+if (["kolibri", "freedos", "tinycore", "reactos"].includes(autoBoot)) {
   document.getElementById("setup").style.display = "none";
   boot(autoBoot).catch((e) => log("Lỗi: " + e.message));
 }

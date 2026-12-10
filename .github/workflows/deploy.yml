@@ -34,6 +34,10 @@ jobs:
           curl -fL --retry 3 -o tinycore.iso http://tinycorelinux.net/17.x/x86/release/TinyCore-current.iso \
             || curl -fL --retry 3 -o tinycore.iso https://ftp.nl.freebsd.org/os/Linux/distr/tinycorelinux/17.x/x86/release/TinyCore-current.iso \
             || echo "::warning::Không tải được Tiny Core Linux"
+          { curl -fL --retry 3 -o r.zip https://downloads.sourceforge.net/project/reactos/ReactOS/0.4.16/ReactOS-0.4.16-i386.zip \
+              && 7z e -y -or r.zip '*.iso' -r && mv "$(ls r/*.iso | head -1)" reactos.iso && rm -rf r r.zip; } \
+            || curl -fL --retry 3 -o reactos.iso https://downloads.sourceforge.net/project/reactos/ReactOS/0.4.16/ReactOS-0.4.16-RC2-i386.iso \
+            || echo "::warning::Không tải được ReactOS"
           ls -la
       - uses: actions/upload-pages-artifact@v3
         with:

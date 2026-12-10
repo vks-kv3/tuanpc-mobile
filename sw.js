@@ -1,5 +1,5 @@
 /* Service worker: lưu giao diện và thư viện v86 để mở nhanh lần sau */
-const CACHE = "tuanpc-v9";
+const CACHE = "tuanpc-v10";
 const SHELL = ["./", "index.html", "desktop.js", "desktop.css", "vm.html", "app.js", "manifest.json", "icon.png"];
 
 self.addEventListener("install", (e) => {
@@ -11,6 +11,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
+  if (req.headers.has("range")) return; // đọc từng phần ổ đĩa lớn (ReactOS): đi thẳng lên mạng
   const url = new URL(req.url);
   const isVendor = url.pathname.includes("/vendor/") || url.hostname === "cdn.jsdelivr.net";
   if (isVendor) {
