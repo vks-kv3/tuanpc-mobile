@@ -96,6 +96,7 @@ async function boot(kind, initialState) {
   if (initialState) cfg.initial_state = { buffer: initialState };
 
   const Ctor = typeof V86 !== "undefined" ? V86 : V86Starter;
+  if (ram >= 512) log("Lưu ý: RAM " + ram + " MB rất nặng, Safari trên iPhone có thể tự đóng trang; Windows 7 trở lên chạy rất chậm trong máy ảo này.");
   log("Khởi động: " + (BUILTIN[kind] ? BUILTIN[kind][0] : "tệp của anh") + ", RAM " + ram + " MB" + (initialState ? ", từ trạng thái đã lưu" : ""));
   setStatus("Đang khởi động…");
   emulator = new Ctor(cfg);
