@@ -19,7 +19,7 @@ jobs:
         run: |
           set -e
           mkdir -p site/vendor
-          cp index.html app.js sw.js manifest.json icon.png site/
+          cp index.html vm.html desktop.js desktop.css app.js sw.js manifest.json icon.png site/
           cd site/vendor
           curl -fL --retry 3 -o libv86.js https://cdn.jsdelivr.net/npm/v86@latest/build/libv86.js
           curl -fL --retry 3 -o v86.wasm  https://cdn.jsdelivr.net/npm/v86@latest/build/v86.wasm

@@ -259,4 +259,10 @@ $("btnStop").addEventListener("click", () => { if (confirm("Tắt máy ảo? Ph�
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
+if (window.self !== window.top) document.body.classList.add("embed");
+const autoBoot = new URLSearchParams(location.search).get("boot");
+if (autoBoot === "kolibri" || autoBoot === "freedos") {
+  document.getElementById("setup").style.display = "none";
+  boot(autoBoot).catch((e) => log("Lỗi: " + e.message));
+}
 log("Sẵn sàng. Bấm \"Thử KolibriOS\" để vào giao diện đồ họa.");

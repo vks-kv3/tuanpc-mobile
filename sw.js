@@ -1,6 +1,6 @@
 /* Service worker: lưu giao diện và thư viện v86 để mở nhanh lần sau */
-const CACHE = "tuanpc-v4";
-const SHELL = ["./", "index.html", "app.js", "manifest.json", "icon.png"];
+const CACHE = "tuanpc-v5";
+const SHELL = ["./", "index.html", "desktop.js", "desktop.css", "vm.html", "app.js", "manifest.json", "icon.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
