@@ -105,12 +105,30 @@ APPS.browser = {
     const addr = el("input", { type: "url", placeholder: "Nhập địa chỉ hoặc từ khóa", enterkeyhint: "go", autocapitalize: "off", autocorrect: "off" });
     const frame = el("iframe", { class: "app", referrerpolicy: "no-referrer-when-downgrade",
       sandbox: "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation" });
-    const tip = el("div", { class: "bbar" }, "Một số trang (YouTube, Facebook, Zalo, Gmail…) không cho mở bên trong trang khác. Nếu trang trắng, bấm",
+    const tip = el("div", { class: "bbar" }, el("span", { style: "flex:1" }, "Trang trắng trơn? Trang đó chặn mở lồng."),
       el("button", { onclick: () => openOutside() }, "Mở bằng Safari ↗"));
     tip.style.display = "none";
     const home = el("div", { class: "bhome" });
-    const fill = el("div", { class: "fill" }, frame, home);
+    const fill = el("div", { class: "fill", style: "overflow:hidden" }, frame, home);
     let current = "";
+
+    // Chế độ hiển thị: di động hoặc giao diện máy tính (khung rộng rồi thu nhỏ cho vừa)
+    let mode = store.get("bmode", "1024");
+    const modeSel = el("select", { class: "btn", title: "Chế độ hiển thị", style: "padding:0 4px;max-width:92px" },
+      el("option", { value: "m" }, "📱 Di động"), el("option", { value: "1024" }, "🖥️ 1024"), el("option", { value: "1280" }, "🖥️ 1280"), el("option", { value: "1600" }, "🖥️ 1600"));
+    modeSel.value = mode;
+    modeSel.addEventListener("change", () => { mode = modeSel.value; store.set("bmode", mode); layout(); if (current) frame.src = current; });
+    function layout() {
+      const r = fill.getBoundingClientRect();
+      if (mode === "m" || r.width < 10) { frame.style.width = frame.style.height = frame.style.transform = ""; return; }
+      const vw = +mode, sc = r.width / vw;
+      if (sc >= 1) { frame.style.width = frame.style.height = frame.style.transform = ""; return; }
+      frame.style.transformOrigin = "0 0";
+      frame.style.width = vw + "px";
+      frame.style.height = (r.height / sc) + "px";
+      frame.style.transform = "scale(" + sc + ")";
+    }
+    const ro = new ResizeObserver(layout); ro.observe(fill); w.onclose = () => ro.disconnect();
 
     function normalize(q) {
       q = q.trim();
@@ -132,8 +150,8 @@ APPS.browser = {
 
     const quick = [
       ["G", "Google", "https://www.google.com/webhp?igu=1&hl=vi"],
-      ["W", "Wikipedia", "https://vi.m.wikipedia.org/"],
-      ["▶", "YouTube", "https://m.youtube.com/"],
+      ["W", "Wikipedia", "https://vi.wikipedia.org/"],
+      ["▶", "YouTube", "https://www.youtube.com/"],
       ["📰", "VnExpress", "https://vnexpress.net/"],
       ["⚖️", "Thư viện PL", "https://thuvienphapluat.vn/"],
       ["🗺️", "Bản đồ", "https://www.openstreetmap.org/"],
@@ -145,15 +163,15 @@ APPS.browser = {
     hf.append(hi);
     home.append(el("h2", {}, "🌐 Trình duyệt"), hf,
       el("div", { class: "qlinks" }, ...quick.map(([i, n, u]) => el("button", { class: "ql", onclick: () => go(u) }, el("b", {}, i), n))),
-      el("p", { class: "bnote" }, "Trang được mở ngay trong cửa sổ này. Trang nào chặn hiển thị lồng (trắng trơn) thì bấm ↗ để mở bằng Safari."));
+      el("p", { class: "bnote" }, "Chọn 🖥️ ở thanh địa chỉ để xem giao diện máy tính (xoay ngang điện thoại để chữ to hơn), 📱 để xem dạng di động. Trang được mở ngay trong cửa sổ này. Trang nào chặn hiển thị lồng (trắng trơn) thì bấm ↗ để mở bằng Safari."));
 
     const form = el("form", { style: "display:contents", onsubmit: (e) => { e.preventDefault(); go(addr.value); addr.blur(); } }, addr);
     const bar = el("div", { class: "toolbar" },
       el("button", { title: "Quay lại", onclick: () => { if (hist.length) { fwd.push(current); show(hist.pop()); } } }, "←"),
-      el("button", { title: "Tiến", onclick: () => { if (fwd.length) { hist.push(current); show(fwd.pop()); } } }, "→"),
+      el("button", { class: "hide-sm", title: "Tiến", onclick: () => { if (fwd.length) { hist.push(current); show(fwd.pop()); } } }, "→"),
       el("button", { title: "Tải lại", onclick: () => { if (current) frame.src = current; } }, "⟳"),
       el("button", { title: "Trang chủ", onclick: () => { hist.push(current); show(""); } }, "⌂"),
-      form,
+      form, modeSel,
       el("button", { title: "Mở bằng Safari", onclick: openOutside }, "↗"));
     body.append(el("div", { class: "col" }, bar, tip, fill));
     show("");
