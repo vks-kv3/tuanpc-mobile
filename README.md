@@ -8,7 +8,7 @@ Máy tính ảo x86 chạy trong Safari trên iPhone (dựa trên [v86](https://
 Mở địa chỉ trên bằng Safari → nút Chia sẻ → **Thêm vào MH chính** → đặt tên *Tuấn PC* → Thêm.
 
 ## Dùng
-- **Thử ReactOS**: hệ điều hành miễn phí, mã nguồn mở, giao diện và cách dùng giống Windows (tải từ trang chính thức khi build). Ở menu khởi động chọn LiveCD.
+- **Thử ReactOS**: hệ điều hành miễn phí, mã nguồn mở, giao diện và cách dùng giống Windows (tải từ trang chính thức khi build). Khi hiện bảng ngôn ngữ bấm Enter, rồi chọn "Run ReactOS LiveCD".
 - **Thử KolibriOS**: hệ điều hành đồ họa miễn phí, nhẹ (kèm sẵn).
 - **Thử FreeDOS**: khởi động thử đĩa mềm FreeDOS (đã kèm sẵn).
 - **Khởi động ISO / ổ cứng**: chọn tệp `.iso` hoặc ảnh ổ cứng RAW của anh (tệp chỉ đọc trên máy, không tải lên mạng). Phù hợp DOS, Windows 95/98; Windows XP trở lên quá nặng.

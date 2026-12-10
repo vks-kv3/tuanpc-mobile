@@ -87,7 +87,7 @@ async function boot(kind, initialState) {
     if (kind === "reactos") {
       cfg.cdrom = { url, async: true }; // ISO lớn: chỉ tải phần cần đọc
       if (ram < 256) { cfg.memory_size = 256 * 1048576; meta.ram = 256; $("ram").value = "256"; log("ReactOS cần 256 MB RAM, đã tự chỉnh."); }
-      log("ReactOS: ở menu khởi động, chọn \"LiveCD\" (dùng ngay, không cần cài) bằng phím ↑ ↓ rồi Enter.");
+      log("ReactOS: đợi khoảng 3–5 phút. Khi hiện bảng chọn ngôn ngữ, bấm Enter; sau đó chọn \"Run ReactOS LiveCD\" (dùng ngay, không cần cài) và bấm Enter.");
     }
     if (kind === "tinycore" && ram < 128) { cfg.memory_size = 128 * 1048576; meta.ram = 128; $("ram").value = "128"; log("Tiny Core Linux cần 128 MB RAM, đã tự chỉnh."); }
   } else {
