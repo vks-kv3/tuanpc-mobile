@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Tuấn PC Mobile</title>
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tuấn PC">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  :root { --bg:#0b1220; --panel:#131c2e; --line:#26324a; --text:#e6ecf7; --muted:#8b98b3; --acc:#3b82f6; --ok:#22c55e; --warn:#f59e0b; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  body { padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  header { display:flex; align-items:center; gap:10px; padding:12px 14px; }
+  header img { width:34px; height:34px; border-radius:8px; }
+  header h1 { font-size:18px; margin:0; flex:1; }
+  #status { font-size:12px; color:var(--muted); }
+  main { padding:0 12px 24px; max-width:900px; margin:0 auto; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
+  .card h2 { font-size:15px; margin:0 0 10px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:8px 0 4px; }
+  select,input[type=file] { width:100%; padding:10px; border-radius:10px; border:1px solid var(--line); background:#0e1626; color:var(--text); font-size:15px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  button { flex:1 1 auto; min-height:44px; padding:10px 12px; border:0; border-radius:10px; background:#24304a; color:var(--text); font-size:15px; font-weight:600; }
+  button.primary { background:var(--acc); }
+  button.ok { background:#15803d; }
+  button:disabled { opacity:.45; }
+  .hint { font-size:12.5px; color:var(--muted); margin:8px 0 0; }
+  #screenWrap { background:#000; border-radius:12px; overflow:hidden; position:relative; display:none; touch-action:none; }
+  #screenWrap.on { display:block; }
+  #screen { transform-origin:0 0; display:inline-block; }
+  #screen > div { white-space:pre; font:14px/14px monospace; color:#fff; }
+  #screen canvas { display:block; image-rendering:pixelated; }
+  #screenOverlay { position:absolute; inset:0; }
+  #keys { display:none; }
+  #keys.on { display:block; }
+  .keys { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px; }
+  .keys button { min-height:40px; font-size:13px; padding:6px; }
+  #typer { position:absolute; left:-9999px; opacity:0; width:1px; height:1px; }
+  #log { font:12px/1.4 ui-monospace,Menlo,monospace; color:var(--muted); white-space:pre-wrap; max-height:120px; overflow:auto; margin:0; }
+  #pad { height:120px; border:1px dashed var(--line); border-radius:10px; margin-top:8px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:13px; touch-action:none; user-select:none; -webkit-user-select:none; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icon.png" alt="">
+  <h1>Tuấn PC Mobile</h1>
+  <span id="status">Chưa khởi động</span>
+</header>
+<main>
+  <section class="card" id="setup">
+    <h2>Khởi động máy tính ảo</h2>
+    <label for="ram">Bộ nhớ RAM</label>
+    <select id="ram">
+      <option value="32">32 MB</option>
+      <option value="64" selected>64 MB (khuyên dùng)</option>
+      <option value="128">128 MB</option>
+      <option value="256">256 MB (dễ bị Safari đóng)</option>
+    </select>
+    <div class="row" style="margin-top:12px">
+      <button class="primary" id="btnFreedos">Thử FreeDOS trực tuyến</button>
+    </div>
+    <label for="cdFile">Đĩa CD khởi động (.iso) – không bắt buộc</label>
+    <input type="file" id="cdFile" accept=".iso,.img,application/octet-stream">
+    <label for="hdFile">Ổ cứng (.img RAW) – không bắt buộc</label>
+    <input type="file" id="hdFile" accept=".img,.raw,.bin,application/octet-stream">
+    <label for="fdFile">Đĩa mềm (.img) – không bắt buộc</label>
+    <input type="file" id="fdFile" accept=".img,.ima,application/octet-stream">
+    <div class="row" style="margin-top:12px">
+      <button id="btnBoot">Khởi động ISO / ổ cứng</button>
+      <button id="btnRestore">Phục hồi trạng thái đã lưu</button>
+    </div>
+    <p class="hint">Gợi ý: Windows 95/98 hoặc DOS chạy được; Windows XP trở lên quá nặng với Safari trên iPhone. Ứng dụng không kèm bộ cài Windows, anh dùng tệp hợp pháp của mình. Tệp chọn từ máy chỉ được đọc tại chỗ, không tải lên mạng.</p>
+  </section>
+
+  <div id="screenWrap"><div id="screen"><div></div><canvas></canvas></div><div id="screenOverlay"></div></div>
+  <input id="typer" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">
+
+  <section class="card" id="keys">
+    <div class="row">
+      <button class="primary" id="btnKbd">⌨️ Bàn phím</button>
+      <button id="btnSave" class="ok">💾 Lưu trạng thái</button>
+      <button id="btnStop">⏻ Tắt</button>
+    </div>
+    <div class="keys">
+      <button data-k="esc">Esc</button><button data-k="tab">Tab</button><button data-k="enter">Enter</button><button data-k="bksp">⌫</button>
+      <button data-k="up">↑</button><button data-k="down">↓</button><button data-k="left">←</button><button data-k="right">→</button>
+      <button data-k="f1">F1</button><button data-k="f5">F5</button><button data-k="f8">F8</button><button data-k="win">Win</button>
+      <button data-k="altf4">Alt+F4</button><button data-k="altab">Alt+Tab</button><button data-k="cad">Ctrl+Alt+Del</button><button data-k="space">Space</button>
+    </div>
+    <div id="pad">Bàn di chuột: vuốt để di chuyển · chạm 1 lần = nhấp trái · chạm 2 ngón = nhấp phải</div>
+    <p class="hint">Có thể dùng bàn phím Bluetooth: chạm vào màn hình máy ảo rồi gõ.</p>
+  </section>
+
+  <section class="card">
+    <h2>Nhật ký</h2>
+    <pre id="log"></pre>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

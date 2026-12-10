@@ -1,0 +1,16 @@
+{
+  "name": "Tuấn PC Mobile",
+  "short_name": "Tuấn PC",
+  "description": "Máy tính ảo x86 (v86) chạy trong trình duyệt",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "lang": "vi",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

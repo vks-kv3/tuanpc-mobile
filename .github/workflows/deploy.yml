@@ -1,0 +1,43 @@
+name: Deploy to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tải v86, BIOS và ảnh FreeDOS về cùng trang
+        run: |
+          set -e
+          mkdir -p site/vendor
+          cp index.html app.js sw.js manifest.json icon.png site/
+          cd site/vendor
+          curl -fL --retry 3 -o libv86.js https://cdn.jsdelivr.net/npm/v86@latest/build/libv86.js
+          curl -fL --retry 3 -o v86.wasm  https://cdn.jsdelivr.net/npm/v86@latest/build/v86.wasm
+          curl -fL --retry 3 -o seabios.bin https://raw.githubusercontent.com/copy/v86/master/bios/seabios.bin
+          curl -fL --retry 3 -o vgabios.bin https://raw.githubusercontent.com/copy/v86/master/bios/vgabios.bin
+          curl -fL --retry 3 -o freedos722.img https://i.copy.sh/freedos722.img \
+            || curl -fL --retry 3 -o freedos722.img https://copy.sh/v86/images/freedos722.img \
+            || echo "::warning::Không tải được ảnh FreeDOS"
+          ls -la
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
