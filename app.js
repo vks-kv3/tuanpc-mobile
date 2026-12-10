@@ -238,9 +238,9 @@ function fit() {
   let w, h;
   if (canvas.style.display !== "none" && canvas.width > 1) { w = canvas.width; h = canvas.height; }
   else { w = text.scrollWidth || 720; h = text.scrollHeight || 400; }
-  const s = wrap.clientWidth / w;
+  const s = (wrap.clientWidth - 16) / w;
   scr.style.transform = "scale(" + s + ")";
-  wrap.style.height = Math.ceil(h * s) + "px";
+  wrap.style.height = Math.ceil(h * s) + 16 + "px";
 }
 setInterval(fit, 400);
 window.addEventListener("resize", fit);

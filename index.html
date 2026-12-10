@@ -32,12 +32,13 @@
   button.ok { background:#15803d; }
   button:disabled { opacity:.45; }
   .hint { font-size:12.5px; color:var(--muted); margin:8px 0 0; }
-  #screenWrap { background:#000; border-radius:12px; overflow:hidden; position:relative; display:none; touch-action:none; }
+  #screenWrap { background:#000; border-radius:12px; overflow:hidden; position:relative; padding:8px; display:none; touch-action:none; }
   #screenWrap.on { display:block; }
   #screen { transform-origin:0 0; display:inline-block; }
   #screen > div { white-space:pre; font:14px/14px monospace; color:#fff; }
   #screen canvas { display:block; image-rendering:pixelated; }
   #screenOverlay { position:absolute; inset:0; }
+  #screen { margin:0; }
   #keys { display:none; }
   #keys.on { display:block; }
   .keys { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px; }
