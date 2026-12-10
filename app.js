@@ -93,6 +93,8 @@ async function boot(kind, initialState) {
     if (fd) { cfg.fda = { buffer: fd }; meta.files.fd = fd.name + "|" + fd.size; }
     cfg.boot_order = cd ? 0x123 : (hd ? 0x312 : 0x321);
   }
+  // Windows Vista/7/8/10 bắt buộc BIOS có ACPI (nếu không sẽ báo lỗi 0xc0000225)
+  if (ram >= 512) cfg.acpi = true;
   if (initialState) cfg.initial_state = { buffer: initialState };
 
   const Ctor = typeof V86 !== "undefined" ? V86 : V86Starter;
