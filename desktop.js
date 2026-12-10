@@ -185,6 +185,7 @@ const vmApp = (id, name, icon, boot, color) => ({
   create(body) { body.append(el("iframe", { class: "app", src: "vm.html" + (boot ? "?boot=" + boot : ""), allow: "fullscreen" })); },
 });
 APPS.kolibri = vmApp("kolibri", "KolibriOS", "🖥️", "kolibri", "#5c2d91");
+APPS.tinycore = vmApp("tinycore", "Tiny Core Linux", "🐧", "tinycore", "#e0a100");
 APPS.freedos = vmApp("freedos", "FreeDOS", "⌨️", "freedos", "#333");
 APPS.vm = vmApp("vm", "Máy ảo (ISO/ổ cứng)", "💽", "", "#00796b");
 
@@ -301,18 +302,18 @@ function download(blob, name) {
 }
 
 /* ================== Màn hình nền, menu Bắt đầu, thanh tác vụ ================== */
-const DESK = ["browser", "kolibri", "notepad", "calc", "paint", "freedos", "vm", "settings"];
+const DESK = ["browser", "kolibri", "tinycore", "notepad", "calc", "paint", "freedos", "vm", "settings"];
 for (const id of DESK) {
   const a = APPS[id];
   $("#icons").append(el("div", { class: "dicon", onclick: () => openWindow(a) },
     el("div", { class: "ic", style: "background:" + a.color }, a.icon), a.name));
 }
-const LIST = ["browser", "calc", "freedos", "kolibri", "vm", "notepad", "paint", "settings"].sort((x, y) => APPS[x].name.localeCompare(APPS[y].name, "vi"));
+const LIST = ["browser", "calc", "freedos", "kolibri", "tinycore", "vm", "notepad", "paint", "settings"].sort((x, y) => APPS[x].name.localeCompare(APPS[y].name, "vi"));
 for (const id of LIST) {
   const a = APPS[id];
   $("#startList").append(el("button", { class: "sitem", onclick: () => openWindow(a) }, el("span", { class: "ic" }, a.icon), a.name));
 }
-const TILES = [["browser", true], ["kolibri"], ["calc"], ["notepad"], ["paint"], ["settings"], ["freedos"]];
+const TILES = [["browser", true], ["kolibri"], ["calc"], ["notepad"], ["paint"], ["settings"], ["tinycore"], ["freedos"]];
 for (const [id, wide] of TILES) {
   const a = APPS[id];
   $("#startTiles").append(el("button", { class: "tile" + (wide ? " wide" : ""), style: "background:" + a.color, onclick: () => openWindow(a) }, el("span", { class: "ic" }, a.icon), a.name));

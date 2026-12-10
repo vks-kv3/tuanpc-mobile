@@ -31,6 +31,9 @@ jobs:
           curl -fL --retry 3 -o kolibri.img https://i.copy.sh/kolibri.img \
             || { curl -fL --retry 3 -o k.7z http://builds.kolibrios.org/en_US/latest-img.7z && 7z e -y k.7z kolibri.img && rm -f k.7z; } \
             || echo "::warning::Không tải được ảnh KolibriOS"
+          curl -fL --retry 3 -o tinycore.iso http://tinycorelinux.net/17.x/x86/release/TinyCore-current.iso \
+            || curl -fL --retry 3 -o tinycore.iso https://ftp.nl.freebsd.org/os/Linux/distr/tinycorelinux/17.x/x86/release/TinyCore-current.iso \
+            || echo "::warning::Không tải được Tiny Core Linux"
           ls -la
       - uses: actions/upload-pages-artifact@v3
         with:
