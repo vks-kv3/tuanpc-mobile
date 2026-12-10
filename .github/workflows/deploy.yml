@@ -28,6 +28,9 @@ jobs:
           curl -fL --retry 3 -o freedos722.img https://i.copy.sh/freedos722.img \
             || curl -fL --retry 3 -o freedos722.img https://copy.sh/v86/images/freedos722.img \
             || echo "::warning::Không tải được ảnh FreeDOS"
+          curl -fL --retry 3 -o kolibri.img https://i.copy.sh/kolibri.img \
+            || { curl -fL --retry 3 -o k.7z http://builds.kolibrios.org/en_US/latest-img.7z && 7z e -y k.7z kolibri.img && rm -f k.7z; } \
+            || echo "::warning::Không tải được ảnh KolibriOS"
           ls -la
       - uses: actions/upload-pages-artifact@v3
         with:

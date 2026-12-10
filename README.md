@@ -8,7 +8,8 @@ Máy tính ảo x86 chạy trong Safari trên iPhone (dựa trên [v86](https://
 Mở địa chỉ trên bằng Safari → nút Chia sẻ → **Thêm vào MH chính** → đặt tên *Tuấn PC* → Thêm.
 
 ## Dùng
-- **Thử FreeDOS trực tuyến**: khởi động thử đĩa mềm FreeDOS (đã kèm sẵn).
+- **Thử KolibriOS**: hệ điều hành đồ họa miễn phí, nhẹ (kèm sẵn).
+- **Thử FreeDOS**: khởi động thử đĩa mềm FreeDOS (đã kèm sẵn).
 - **Khởi động ISO / ổ cứng**: chọn tệp `.iso` hoặc ảnh ổ cứng RAW của anh (tệp chỉ đọc trên máy, không tải lên mạng). Phù hợp DOS, Windows 95/98; Windows XP trở lên quá nặng.
 - **Lưu trạng thái** lưu vào bộ nhớ Safari trên máy; phục hồi cần cùng RAM và chọn lại đúng tệp ảnh đĩa. Không thay cho sao lưu ổ đĩa.
 - Bàn di chuột: vuốt để di chuyển, chạm một ngón = nhấp trái, chạm hai ngón = nhấp phải.

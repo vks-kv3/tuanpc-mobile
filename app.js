@@ -40,11 +40,11 @@ async function ensureV86() {
   paths = local ? {
     lib: LOCAL + "libv86.js", wasm: LOCAL + "v86.wasm",
     bios: LOCAL + "seabios.bin", vga: LOCAL + "vgabios.bin",
-    freedos: LOCAL + "freedos722.img",
+    freedos: LOCAL + "freedos722.img", kolibri: LOCAL + "kolibri.img",
   } : {
     lib: CDN + "libv86.js", wasm: CDN + "v86.wasm",
     bios: BIOS_CDN + "seabios.bin", vga: BIOS_CDN + "vgabios.bin",
-    freedos: LOCAL + "freedos722.img",
+    freedos: LOCAL + "freedos722.img", kolibri: LOCAL + "kolibri.img",
   };
   log(local ? "Dùng thư viện v86 có sẵn trên trang." : "Dùng thư viện v86 từ CDN jsDelivr.");
   if (typeof V86 === "undefined" && typeof V86Starter === "undefined") {
@@ -75,13 +75,15 @@ async function boot(kind, initialState) {
   };
   const meta = { kind, ram, files: {} };
 
-  if (kind === "freedos") {
-    if (!(await exists(p.freedos))) {
-      log("Không thấy ảnh FreeDOS trên trang (vendor/freedos722.img). Kiểm tra lượt build GitHub Actions.");
-      setStatus("Thiếu ảnh FreeDOS");
+  const BUILTIN = { freedos: ["FreeDOS", p.freedos], kolibri: ["KolibriOS", p.kolibri] };
+  if (BUILTIN[kind]) {
+    const [name, url] = BUILTIN[kind];
+    if (!(await exists(url))) {
+      log("Không thấy ảnh " + name + " trên trang (" + url + "). Kiểm tra lượt build GitHub Actions.");
+      setStatus("Thiếu ảnh " + name);
       return;
     }
-    cfg.fda = { url: p.freedos };
+    cfg.fda = { url };
   } else {
     const cd = $("cdFile").files[0], hd = $("hdFile").files[0], fd = $("fdFile").files[0];
     if (!cd && !hd && !fd) { alert("Anh chọn ít nhất một tệp ISO, ổ cứng hoặc đĩa mềm trước."); return; }
@@ -93,7 +95,7 @@ async function boot(kind, initialState) {
   if (initialState) cfg.initial_state = { buffer: initialState };
 
   const Ctor = typeof V86 !== "undefined" ? V86 : V86Starter;
-  log("Khởi động: " + (kind === "freedos" ? "FreeDOS" : "tệp của anh") + ", RAM " + ram + " MB" + (initialState ? ", từ trạng thái đã lưu" : ""));
+  log("Khởi động: " + (BUILTIN[kind] ? BUILTIN[kind][0] : "tệp của anh") + ", RAM " + ram + " MB" + (initialState ? ", từ trạng thái đã lưu" : ""));
   setStatus("Đang khởi động…");
   emulator = new Ctor(cfg);
   currentConfig = meta;
@@ -149,7 +151,7 @@ async function restoreState() {
   if (!snap) { alert("Chưa có trạng thái nào được lưu."); return; }
   const m = snap.meta;
   $("ram").value = String(m.ram);
-  if (m.kind !== "freedos") {
+  if (m.kind === "files") {
     const pick = { cd: $("cdFile").files[0], hd: $("hdFile").files[0], fd: $("fdFile").files[0] };
     for (const k of Object.keys(m.files)) {
       const f = pick[k];
@@ -246,6 +248,7 @@ setInterval(fit, 400);
 window.addEventListener("resize", fit);
 
 /* ---------- Nút ---------- */
+$("btnKolibri").addEventListener("click", () => boot("kolibri").catch((e) => log("Lỗi: " + e.message)));
 $("btnFreedos").addEventListener("click", () => boot("freedos").catch((e) => log("Lỗi: " + e.message)));
 $("btnBoot").addEventListener("click", () => boot("files").catch((e) => log("Lỗi: " + e.message)));
 $("btnRestore").addEventListener("click", () => restoreState().catch((e) => log("Lỗi: " + e.message)));
@@ -256,4 +259,4 @@ $("btnStop").addEventListener("click", () => { if (confirm("Tắt máy ảo? Ph�
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
-log("Sẵn sàng. Chọn RAM rồi bấm \"Thử FreeDOS trực tuyến\".");
+log("Sẵn sàng. Bấm \"Thử KolibriOS\" để vào giao diện đồ họa.");
