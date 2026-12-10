@@ -1,5 +1,5 @@
 /* Service worker: lưu giao diện và thư viện v86 để mở nhanh lần sau */
-const CACHE = "tuanpc-v10";
+const CACHE = "tuanpc-v11";
 const SHELL = ["./", "index.html", "desktop.js", "desktop.css", "vm.html", "app.js", "manifest.json", "icon.png"];
 
 self.addEventListener("install", (e) => {

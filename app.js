@@ -104,7 +104,7 @@ async function boot(kind, initialState) {
 
   const Ctor = typeof V86 !== "undefined" ? V86 : V86Starter;
   if (ram >= 512) log("Lưu ý: RAM " + ram + " MB rất nặng, Safari trên iPhone có thể tự đóng trang; Windows 7 trở lên chạy rất chậm trong máy ảo này.");
-  log("Khởi động: " + (BUILTIN[kind] ? BUILTIN[kind][0] : "tệp của anh") + ", RAM " + ram + " MB" + (initialState ? ", từ trạng thái đã lưu" : ""));
+  log("Khởi động: " + (BUILTIN[kind] ? BUILTIN[kind][0] : "tệp của anh") + ", RAM " + meta.ram + " MB" + (initialState ? ", từ trạng thái đã lưu" : ""));
   setStatus("Đang khởi động…");
   emulator = new Ctor(cfg);
   currentConfig = meta;
@@ -247,7 +247,11 @@ function fit() {
   if (!wrap.classList.contains("on")) return;
   const canvas = scr.querySelector("canvas"), text = scr.querySelector("div");
   let w, h;
-  if (canvas.style.display !== "none" && canvas.width > 1) { w = canvas.width; h = canvas.height; }
+  if (canvas.style.display !== "none" && canvas.width > 1) {
+    w = canvas.width; h = canvas.height;
+    // v86 có thể tự đặt kích thước hiển thị khác khi đổi độ phân giải (ReactOS 800×600) → ép về đúng điểm ảnh
+    if (canvas.style.width !== w + "px") { canvas.style.width = w + "px"; canvas.style.height = h + "px"; }
+  }
   else { w = text.scrollWidth || 720; h = text.scrollHeight || 400; }
   const s = (wrap.clientWidth - 16) / w;
   scr.style.transform = "scale(" + s + ")";
