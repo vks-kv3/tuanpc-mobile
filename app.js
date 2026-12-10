@@ -85,8 +85,8 @@ async function boot(kind, initialState) {
   } else {
     const cd = $("cdFile").files[0], hd = $("hdFile").files[0], fd = $("fdFile").files[0];
     if (!cd && !hd && !fd) { alert("Anh chọn ít nhất một tệp ISO, ổ cứng hoặc đĩa mềm trước."); return; }
-    if (cd) { cfg.cdrom = { buffer: cd }; meta.files.cd = cd.name + "|" + cd.size; }
-    if (hd) { cfg.hda = { buffer: hd }; meta.files.hd = hd.name + "|" + hd.size; }
+    if (cd) { cfg.cdrom = { buffer: cd, async: cd.size > 32 * 1048576 }; meta.files.cd = cd.name + "|" + cd.size; }
+    if (hd) { cfg.hda = { buffer: hd, async: hd.size > 32 * 1048576 }; meta.files.hd = hd.name + "|" + hd.size; }
     if (fd) { cfg.fda = { buffer: fd }; meta.files.fd = fd.name + "|" + fd.size; }
     cfg.boot_order = cd ? 0x123 : (hd ? 0x312 : 0x321);
   }
